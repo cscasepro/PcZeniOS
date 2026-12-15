@@ -3,42 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>zeniOS</title>
+  <title>zeniOS · Liquid Glass</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Filtr SVG dla subtelnego załamania światła (Liquid Glass) -->
-  <svg class="svg-filters" aria-hidden="true">
-    <filter id="liquid-glass-refraction">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" result="noise" />
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+  <!-- Filtr SVG dający lekkie załamanie światła na krawędziach szkła -->
+  <svg class="glass-svg" aria-hidden="true">
+    <filter id="lg-refract" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="2" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G" />
     </filter>
   </svg>
 
-  <!-- Górny pasek systemowy -->
-  <header class="menubar glass" role="banner">
+  <!-- Warstwa tła (tapeta + świetlne fale Liquid Glass) -->
+  <div class="wallpaper" aria-hidden="true">
+    <span class="wave wave-1"></span>
+    <span class="wave wave-2"></span>
+    <span class="wave wave-3"></span>
+  </div>
+
+  <!-- Górny pasek Liquid Glass -->
+  <header class="menubar lg-surface" role="banner">
     <div class="menubar-left">
-      <button class="menu-brand" id="menu-zenios" title="O zeniOS"> zeniOS</button>
-      <span class="menu-item active-app" id="active-app-label">Finder</span>
-      <button class="menu-item" data-action="new-window">File</button>
-      <button class="menu-item" data-action="purge-ram">Edit</button>
-      <button class="menu-item" data-action="toggle-eco">View</button>
-      <button class="menu-item" data-action="tile-windows">Window</button>
+      <button class="menu-btn brand" type="button" data-action="about"> zeniOS</button>
+      <span class="menu-app" id="active-app">Finder</span>
+      <button class="menu-btn" type="button" data-action="new-finder">File</button>
+      <button class="menu-btn" type="button" data-action="purge-ram">Edit</button>
+      <button class="menu-btn" type="button" data-action="toggle-eco">View</button>
+      <button class="menu-btn" type="button" data-action="tile">Window</button>
     </div>
 
     <div class="menubar-right">
-      <span class="ram-pill" id="ram-status" title="Symulacja oszczędzania RAM na 2 GB">2GB RAM · Eco</span>
-      <span class="status-icon" title="Połączenie aktywne">Wi-Fi</span>
-      <span class="clock" id="clock">09:41</span>
+      <span class="pill" id="ram-pill">2GB RAM · Glass</span>
+      <span class="status-txt">Wi-Fi</span>
+      <span class="status-txt" id="clock">09:41</span>
     </div>
   </header>
 
-  <!-- Pulpit i okna -->
-  <main id="desktop" class="desktop" aria-label="Pulpit zeniOS"></main>
+  <!-- Obszar roboczy -->
+  <main id="desktop" class="desktop"></main>
 
-  <!-- Dolny, pływający Dock -->
-  <footer class="dock-wrapper">
-    <nav class="dock glass" id="dock" aria-label="Dock aplikacji"></nav>
+  <!-- Pływający Dock Liquid Glass -->
+  <footer class="dock-wrap">
+    <nav class="dock lg-surface lg-rim" id="dock" aria-label="Dock"></nav>
   </footer>
 
   <script src="app.js"></script>
