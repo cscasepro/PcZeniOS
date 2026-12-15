@@ -11,7 +11,7 @@
   --ink-soft: rgba(255, 255, 255, 0.78);
 }
 
-/* Tryb lekki pod 2 GB RAM */
+/* Tryb lekki pod 2 GB RAM: mniejsze rozmycie i lżejszy cień */
 body.ram-eco {
   --glass-blur: 10px;
   --glass-sat: 135%;
@@ -37,12 +37,13 @@ body {
   user-select: none;
 }
 
-/* Tapeta z folderu Tapety/tapeta_1.png */
 body {
-  background: url("Tapety/tapeta_1.png") center center / cover no-repeat fixed;
+  background:
+    url("Tapety/tapeta_1.png") center center / cover no-repeat fixed,
+    linear-gradient(135deg, #c9ad8d 0%, #8f8072 46%, #454d63 100%);
 }
 
-/* Czysty efekt Liquid Glass */
+/* Bazowa powierzchnia Liquid Glass */
 .lg-glass {
   position: relative;
   background: var(--glass-bg);
