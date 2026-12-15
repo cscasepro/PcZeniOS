@@ -37,9 +37,10 @@ body {
   user-select: none;
 }
 
+/* Tło pulpitu: tapeta ustawiana przez app.js (z folderu Tapety) + zapasowy gradient */
 body {
   background:
-    url("Tapety/tapeta_1.png") center center / cover no-repeat fixed,
+    var(--wallpaper-url, none) center center / cover no-repeat fixed,
     linear-gradient(135deg, #c9ad8d 0%, #8f8072 46%, #454d63 100%);
 }
 
