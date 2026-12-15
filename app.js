@@ -1,3 +1,11 @@
+const WALLPAPER_CANDIDATES = [
+  'Tapety/tapeta_1.png',
+  'Tapety/tapeta_1.jpg',
+  'Tapety/obraz_2026-12-15_191942449.png',
+  'Tapety/obraz_2026-12-15_191942449 (1).png',
+  'Tapety/obraz_2026-12-15_191942449.jpg'
+];
+
 const APPS = [
   {
     id: 'finder',
@@ -8,8 +16,8 @@ const APPS = [
       <p class="soft">Czysta tafla szkła na tapecie oraz lekki tryb pod 2 GB RAM.</p>
       <p>📄 <code>index.html</code> — pasek, pulpit i Dock</p>
       <p>💎 <code>style.css</code> — szkło Liquid Glass i tło</p>
-      <p>⚙️ <code>app.js</code> — okna i sterowanie</p>
-      <p>🖼️ <code>Tapety/tapeta_1.png</code> — tapeta pulpitu</p>
+      <p>⚙️ <code>app.js</code> — okna, tapeta i sterowanie</p>
+      <p>🖼️ <code>Tapety/</code> — katalog tapet</p>
     `
   },
   {
@@ -43,7 +51,7 @@ const APPS = [
     icon: '📝',
     view: () => `
       <p><strong>Notatki</strong></p>
-      <textarea class="glass-textarea" id="note-area" placeholder="Zapisz uwagi do zeniOS...">${localStorage.getItem('zenios_note_v3') || ''}</textarea>
+      <textarea class="glass-textarea" id="note-area" placeholder="Zapisz uwagi do zeniOS...">${localStorage.getItem('zenios_note_v4') || ''}</textarea>
     `
   }
 ];
@@ -58,6 +66,8 @@ let zCounter = 40;
 let cascade = 0;
 
 function boot() {
+  loadWallpaper(WALLPAPER_CANDIDATES);
+
   APPS.forEach((app) => {
     const item = document.createElement('button');
     item.type = 'button';
@@ -78,6 +88,20 @@ function boot() {
 
   updateClock();
   setInterval(updateClock, 1000);
+}
+
+function loadWallpaper(candidates) {
+  const tryNext = (index) => {
+    if (index >= candidates.length) return;
+    const src = candidates[index];
+    const img = new Image();
+    img.onload = () => {
+      document.body.style.setProperty('--wallpaper-url', `url("${encodeURI(src)}")`);
+    };
+    img.onerror = () => tryNext(index + 1);
+    img.src = src;
+  };
+  tryNext(0);
 }
 
 function openApp(app) {
@@ -114,7 +138,7 @@ function openApp(app) {
 
   const area = win.querySelector('#note-area');
   if (area) {
-    area.addEventListener('input', () => localStorage.setItem('zenios_note_v3', area.value));
+    area.addEventListener('input', () => localStorage.setItem('zenios_note_v4', area.value));
   }
 
   makeDraggable(win, win.querySelector('.win-bar'));
