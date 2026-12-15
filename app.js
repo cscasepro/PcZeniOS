@@ -5,10 +5,11 @@ const APPS = [
     icon: '📁',
     view: () => `
       <p><strong>zeniOS · Liquid Glass</strong></p>
-      <p class="soft">Czysta tafla szkła na płynnym tle oraz lekki tryb pod 2 GB RAM.</p>
+      <p class="soft">Czysta tafla szkła na tapecie oraz lekki tryb pod 2 GB RAM.</p>
       <p>📄 <code>index.html</code> — pasek, pulpit i Dock</p>
-      <p>💎 <code>style.css</code> — szkło i świetliste krawędzie</p>
+      <p>💎 <code>style.css</code> — szkło Liquid Glass i tło</p>
       <p>⚙️ <code>app.js</code> — okna i sterowanie</p>
+      <p>🖼️ <code>Tapety/tapeta_1.png</code> — tapeta pulpitu</p>
     `
   },
   {
@@ -21,7 +22,7 @@ const APPS = [
         <div>[OK] Compositor ready</div>
         <br>
         <div>zenios@pc:~$ memory --profile=2gb</div>
-        <div>[OK] Eco mode available in View or 2GB Tuner</div>
+        <div>[OK] Eco toggle available in View or 2GB Tuner</div>
       </div>
     `
   },
@@ -42,7 +43,7 @@ const APPS = [
     icon: '📝',
     view: () => `
       <p><strong>Notatki</strong></p>
-      <textarea class="glass-textarea" id="note-area" placeholder="Zapisz uwagi...">${localStorage.getItem('zenios_note_v2') || ''}</textarea>
+      <textarea class="glass-textarea" id="note-area" placeholder="Zapisz uwagi do zeniOS...">${localStorage.getItem('zenios_note_v3') || ''}</textarea>
     `
   }
 ];
@@ -113,7 +114,7 @@ function openApp(app) {
 
   const area = win.querySelector('#note-area');
   if (area) {
-    area.addEventListener('input', () => localStorage.setItem('zenios_note_v2', area.value));
+    area.addEventListener('input', () => localStorage.setItem('zenios_note_v3', area.value));
   }
 
   makeDraggable(win, win.querySelector('.win-bar'));
