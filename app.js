@@ -3,214 +3,189 @@ const APPS = [
     id: 'finder',
     name: 'Finder',
     icon: '📁',
-    render: () => `
-      <p><strong>zeniOS · Struktura pod obraz ISO</strong></p>
-      <p class="muted">Podzielone pliki gotowe do wrzucenia w repozytorium oraz pakowania.</p>
-      <p>📄 <code>index.html</code> — szkielet pulpitu, górnego paska i Docka</p>
-      <p>🎨 <code>style.css</code> — szkło Liquid Glass i tryb Eco pod 2 GB RAM</p>
-      <p>⚙️ <code>app.js</code> — menedżer okien, zegar i aplikacje</p>
+    body: () => `
+      <p><strong>zeniOS · Liquid Glass</strong></p>
+      <p class="dim">Przezroczyste szkło z połyskiem na krawędziach i szybki tryb pod 2 GB RAM.</p>
+      <p>📄 <code>index.html</code> — pasek górny, pulpit i Dock</p>
+      <p>💎 <code>style.css</code> — soczewkowe krawędzie i rozmycie</p>
+      <p>⚙️ <code>app.js</code> — okna, przeciąganie i optymalizacja</p>
     `
   },
   {
     id: 'terminal',
     name: 'zShell',
     icon: '💻',
-    render: () => `
-      <div class="terminal-box">
-        <div>zenios@2gb:~$ uname -srm</div>
-        <div>zeniOS 0.1-dev (Liquid Glass Web-Shell)</div>
+    body: () => `
+      <div class="term-box">
+        <div>zenios@pc:~$ glass-shader --rim=specular --blur=28px</div>
+        <div>[OK] Liquid Glass active on GPU</div>
         <br>
-        <div>zenios@2gb:~$ mem-profile --target=2048MB</div>
-        <div>[OK] GPU compositing enabled (transform + backdrop-filter)</div>
-        <div>[OK] Low-overhead DOM active</div>
+        <div>zenios@pc:~$ ram-guard --limit=2048MB</div>
+        <div>[OK] Eco toggle ready in View / 2GB Tuner</div>
       </div>
     `
   },
   {
-    id: 'memory',
+    id: 'tuner',
     name: '2GB Tuner',
     icon: '⚡',
-    render: () => `
-      <p><strong>Optymalizacja pod 2 GB RAM</strong></p>
-      <p class="muted">W trybie Eco zmniejszamy siłę rozmycia i cienie, aby odciążyć słabsze GPU/CPU.</p>
-      <button class="btn-glass" id="toggle-eco-btn">Przełącz tryb Eco (2 GB)</button>
-      <button class="btn-glass" id="purge-cache-btn">Wyczyść bufor okien</button>
+    body: () => `
+      <p><strong>Balans: Liquid Glass vs 2 GB RAM</strong></p>
+      <p class="dim">Pełne szkło wygląda najmocniej, a tryb 2GB Eco zmniejsza koszt rozmycia na słabszym GPU.</p>
+      <button class="lg-btn" type="button" id="eco-btn">Przełącz 2GB Eco</button>
+      <button class="lg-btn" type="button" id="clean-btn">Zamknij zbędne okna</button>
     `
   },
   {
     id: 'notes',
     name: 'Notatki',
     icon: '📝',
-    render: () => `
-      <p><strong>Szybkie notatki</strong></p>
-      <textarea class="notes-area" id="zenios-notes" placeholder="Zapisz pomysły na zeniOS i obraz ISO...">${localStorage.getItem('zenios_notes') || ''}</textarea>
+    body: () => `
+      <p><strong>Notatki</strong></p>
+      <textarea class="note-box" id="notes-input" placeholder="Notatki do projektu zeniOS...">${localStorage.getItem('zenios_note') || ''}</textarea>
     `
   }
 ];
 
-const desktopEl = document.getElementById('desktop');
-const dockEl = document.getElementById('dock');
-const activeAppLabel = document.getElementById('active-app-label');
-const clockEl = document.getElementById('clock');
-const ramStatusEl = document.getElementById('ram-status');
+const desktop = document.getElementById('desktop');
+const dock = document.getElementById('dock');
+const activeApp = document.getElementById('active-app');
+const clock = document.getElementById('clock');
+const ramPill = document.getElementById('ram-pill');
 
-let topZ = 20;
-let windowOffset = 0;
+let zTop = 30;
+let offset = 0;
 
 function init() {
-  buildDock();
-  bindTopBar();
-  updateClock();
-  setInterval(updateClock, 1000);
-  openApp(APPS[0]);
-}
-
-function buildDock() {
   APPS.forEach((app) => {
     const btn = document.createElement('button');
-    btn.className = 'dock-item';
     btn.type = 'button';
+    btn.className = 'dock-btn';
     btn.title = app.name;
     btn.setAttribute('aria-label', app.name);
     btn.textContent = app.icon;
-    btn.addEventListener('click', () => openApp(app));
-    dockEl.appendChild(btn);
+    btn.addEventListener('click', () => openWindow(app));
+    dock.appendChild(btn);
   });
+
+  document.querySelector('[data-action="about"]')?.addEventListener('click', () => openWindow(APPS[0]));
+  document.querySelector('[data-action="new-finder"]')?.addEventListener('click', () => openWindow(APPS[0]));
+  document.querySelector('[data-action="purge-ram"]')?.addEventListener('click', purgeExtraWindows);
+  document.querySelector('[data-action="toggle-eco"]')?.addEventListener('click', toggleEco);
+  document.querySelector('[data-action="tile"]')?.addEventListener('click', tileWindows);
+
+  tickClock();
+  setInterval(tickClock, 1000);
 }
 
-function bindTopBar() {
-  document.querySelector('[data-action="new-window"]')?.addEventListener('click', () => openApp(APPS[0]));
-  document.querySelector('[data-action="purge-ram"]')?.addEventListener('click', purgeWindows);
-  document.querySelector('[data-action="toggle-eco"]')?.addEventListener('click', toggleEcoMode);
-  document.querySelector('[data-action="tile-windows"]')?.addEventListener('click', tileWindows);
-}
-
-function openApp(app) {
-  windowOffset = (windowOffset + 28) % 160;
+function openWindow(app) {
+  offset = (offset + 28) % 150;
   const win = document.createElement('section');
-  win.className = 'window glass focused';
-  win.style.left = `${90 + windowOffset}px`;
-  win.style.top = `${52 + windowOffset}px`;
-  win.style.zIndex = ++topZ;
+  win.className = 'window lg-surface lg-rim active';
+  win.style.left = `${110 + offset}px`;
+  win.style.top = `${56 + offset}px`;
+  win.style.zIndex = ++zTop;
 
   win.innerHTML = `
-    <div class="window-header">
-      <div class="traffic-lights">
-        <button class="dot dot-close" type="button" title="Zamknij" aria-label="Zamknij"></button>
-        <button class="dot dot-min" type="button" title="Minimalizuj" aria-label="Minimalizuj"></button>
-        <button class="dot dot-max" type="button" title="Powiększ" aria-label="Powiększ"></button>
+    <div class="win-bar">
+      <div class="lights">
+        <button class="light l-close" type="button" aria-label="Zamknij"></button>
+        <button class="light l-min" type="button" aria-label="Minimalizuj"></button>
+        <button class="light l-max" type="button" aria-label="Powiększ"></button>
       </div>
-      <span class="window-title">${app.name}</span>
-      <span class="window-spacer"></span>
+      <span class="win-title">${app.name}</span>
+      <span class="win-pad"></span>
     </div>
-    <div class="window-body">${app.render()}</div>
+    <div class="win-content">${app.body()}</div>
   `;
 
-  focusWindow(win, app.name);
-
-  win.addEventListener('mousedown', () => focusWindow(win, app.name));
-  win.querySelector('.dot-close').addEventListener('click', () => win.remove());
-  win.querySelector('.dot-min').addEventListener('click', () => {
+  focusWin(win, app.name);
+  win.addEventListener('mousedown', () => focusWin(win, app.name));
+  win.querySelector('.l-close').addEventListener('click', () => win.remove());
+  win.querySelector('.l-min').addEventListener('click', () => {
     win.style.display = win.style.display === 'none' ? 'flex' : 'none';
   });
-  win.querySelector('.dot-max').addEventListener('click', () => toggleMaximize(win));
+  win.querySelector('.l-max').addEventListener('click', () => toggleMax(win));
 
-  win.querySelector('#toggle-eco-btn')?.addEventListener('click', toggleEcoMode);
-  win.querySelector('#purge-cache-btn')?.addEventListener('click', purgeWindows);
+  win.querySelector('#eco-btn')?.addEventListener('click', toggleEco);
+  win.querySelector('#clean-btn')?.addEventListener('click', purgeExtraWindows);
 
-  const notesInput = win.querySelector('#zenios-notes');
-  if (notesInput) {
-    notesInput.addEventListener('input', () => {
-      localStorage.setItem('zenios_notes', notesInput.value);
-    });
+  const notes = win.querySelector('#notes-input');
+  if (notes) {
+    notes.addEventListener('input', () => localStorage.setItem('zenios_note', notes.value));
   }
 
-  enableDrag(win, win.querySelector('.window-header'));
-  desktopEl.appendChild(win);
+  dragWin(win, win.querySelector('.win-bar'));
+  desktop.appendChild(win);
 }
 
-function focusWindow(win, title) {
-  document.querySelectorAll('.window.focused').forEach((w) => w.classList.remove('focused'));
-  win.classList.add('focused');
-  win.style.zIndex = ++topZ;
-  activeAppLabel.textContent = title;
+function focusWin(win, name) {
+  desktop.querySelectorAll('.window.active').forEach((w) => w.classList.remove('active'));
+  win.classList.add('active');
+  win.style.zIndex = ++zTop;
+  activeApp.textContent = name;
 }
 
-function toggleMaximize(win) {
-  if (win.dataset.maximized === '1') {
-    win.style.width = '440px';
+function toggleMax(win) {
+  if (win.dataset.max === '1') {
+    win.style.width = '450px';
     win.style.height = 'auto';
-    win.style.left = '110px';
+    win.style.left = '120px';
     win.style.top = '70px';
-    win.dataset.maximized = '0';
+    win.dataset.max = '0';
   } else {
     win.style.width = 'calc(100vw - 32px)';
-    win.style.height = 'calc(100vh - 116px)';
+    win.style.height = 'calc(100vh - 118px)';
     win.style.left = '16px';
     win.style.top = '12px';
-    win.dataset.maximized = '1';
+    win.dataset.max = '1';
   }
 }
 
 function tileWindows() {
-  const wins = [...desktopEl.querySelectorAll('.window')];
-  wins.forEach((win, i) => {
-    win.dataset.maximized = '0';
-    win.style.width = '420px';
+  [...desktop.querySelectorAll('.window')].forEach((win, i) => {
+    win.dataset.max = '0';
+    win.style.width = '430px';
     win.style.height = 'auto';
-    win.style.left = `${40 + i * 44}px`;
-    win.style.top = `${36 + i * 38}px`;
-    win.style.zIndex = ++topZ;
+    win.style.left = `${40 + i * 42}px`;
+    win.style.top = `${36 + i * 36}px`;
+    win.style.zIndex = ++zTop;
   });
 }
 
-function purgeWindows() {
-  const wins = [...desktopEl.querySelectorAll('.window')];
-  wins.slice(1).forEach((w) => w.remove());
-  ramStatusEl.textContent = document.body.classList.contains('eco-mode')
-    ? '2GB RAM · Eco+'
-    : '2GB RAM · Eco';
+function purgeExtraWindows() {
+  [...desktop.querySelectorAll('.window')].slice(1).forEach((w) => w.remove());
 }
 
-function toggleEcoMode() {
-  const isEco = document.body.classList.toggle('eco-mode');
-  ramStatusEl.textContent = isEco ? '2GB RAM · Eco+' : '2GB RAM · Eco';
+function toggleEco() {
+  const eco = document.body.classList.toggle('eco-2gb');
+  ramPill.textContent = eco ? '2GB RAM · Eco' : '2GB RAM · Glass';
 }
 
-function enableDrag(win, handle) {
-  let startX = 0;
-  let startY = 0;
-  let origX = 0;
-  let origY = 0;
-
+function dragWin(win, handle) {
+  let sx = 0, sy = 0, ox = 0, oy = 0;
   handle.addEventListener('mousedown', (e) => {
-    if (e.target.classList.contains('dot') || win.dataset.maximized === '1') return;
+    if (e.target.classList.contains('light') || win.dataset.max === '1') return;
     e.preventDefault();
-    startX = e.clientX;
-    startY = e.clientY;
-    origX = win.offsetLeft;
-    origY = win.offsetTop;
+    sx = e.clientX; sy = e.clientY;
+    ox = win.offsetLeft; oy = win.offsetTop;
 
-    const onMove = (moveEvent) => {
-      const nextX = origX + (moveEvent.clientX - startX);
-      const nextY = origY + (moveEvent.clientY - startY);
-      win.style.left = `${Math.max(0, nextX)}px`;
-      win.style.top = `${Math.max(0, nextY)}px`;
+    const move = (ev) => {
+      win.style.left = `${Math.max(0, ox + ev.clientX - sx)}px`;
+      win.style.top = `${Math.max(0, oy + ev.clientY - sy)}px`;
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
     };
 
-    const onUp = () => {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-    };
-
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
   });
 }
 
-function updateClock() {
-  const now = new Date();
-  clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function tickClock() {
+  clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 init();
