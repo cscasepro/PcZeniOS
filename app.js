@@ -12,11 +12,11 @@ const APPS = [
     name: 'Finder',
     icon: '📁',
     view: () => `
-      <p><strong>zeniOS · Liquid Glass</strong></p>
-      <p class="soft">Czysta tafla szkła na tapecie oraz lekki tryb pod 2 GB RAM.</p>
+      <p><strong>zeniOS · Clean Glass</strong></p>
+      <p class="soft">Cienkie obramowanie, brak ciężkich obręczy i lokalne podbijanie kolorów tła pod oknem.</p>
       <p>📄 <code>index.html</code> — pasek, pulpit i Dock</p>
-      <p>💎 <code>style.css</code> — szkło Liquid Glass i tło</p>
-      <p>⚙️ <code>app.js</code> — okna, tapeta i sterowanie</p>
+      <p>💎 <code>style.css</code> — czysta tafla i nasycenie tła</p>
+      <p>⚙️ <code>app.js</code> — przesuwanie i reakcja na ruch</p>
       <p>🖼️ <code>Tapety/</code> — katalog tapet</p>
     `
   },
@@ -26,11 +26,11 @@ const APPS = [
     icon: '💻',
     view: () => `
       <div class="glass-term">
-        <div>zenios@pc:~$ glass --mode=liquid --rim=clean</div>
-        <div>[OK] Compositor ready</div>
+        <div>zenios@pc:~$ glass --style=clean --rim=thin --bg-adapt=local</div>
+        <div>[OK] Local color bleed &amp; saturation active</div>
         <br>
         <div>zenios@pc:~$ memory --profile=2gb</div>
-        <div>[OK] Eco toggle available in View or 2GB Tuner</div>
+        <div>[OK] Eco mode toggle ready</div>
       </div>
     `
   },
@@ -40,7 +40,7 @@ const APPS = [
     icon: '⚡',
     view: () => `
       <p><strong>Tryb 2 GB RAM</strong></p>
-      <p class="soft">Przełącz między pełnym efektem Liquid Glass a oszczędniejszym rozmyciem.</p>
+      <p class="soft">Zmniejsza rozmycie i nasycenie, gdy chcesz jeszcze mniej obciążać słabszy układ graficzny.</p>
       <button class="glass-btn" type="button" id="btn-eco">Przełącz 2GB Eco</button>
       <button class="glass-btn" type="button" id="btn-clean">Zamknij dodatkowe okna</button>
     `
@@ -51,7 +51,7 @@ const APPS = [
     icon: '📝',
     view: () => `
       <p><strong>Notatki</strong></p>
-      <textarea class="glass-textarea" id="note-area" placeholder="Zapisz uwagi do zeniOS...">${localStorage.getItem('zenios_note_v4') || ''}</textarea>
+      <textarea class="glass-textarea" id="note-area" placeholder="Zapisz uwagi do zeniOS...">${localStorage.getItem('zenios_note_v5') || ''}</textarea>
     `
   }
 ];
@@ -107,7 +107,7 @@ function loadWallpaper(candidates) {
 function openApp(app) {
   cascade = (cascade + 26) % 140;
   const win = document.createElement('section');
-  win.className = 'win lg-glass focused';
+  win.className = 'win lg-surface focused';
   win.style.left = `${110 + cascade}px`;
   win.style.top = `${56 + cascade}px`;
   win.style.zIndex = ++zCounter;
@@ -138,7 +138,7 @@ function openApp(app) {
 
   const area = win.querySelector('#note-area');
   if (area) {
-    area.addEventListener('input', () => localStorage.setItem('zenios_note_v4', area.value));
+    area.addEventListener('input', () => localStorage.setItem('zenios_note_v5', area.value));
   }
 
   makeDraggable(win, win.querySelector('.win-bar'));
@@ -185,22 +185,36 @@ function closeExtras() {
 
 function toggleEco() {
   const isEco = document.body.classList.toggle('ram-eco');
-  ramTag.textContent = isEco ? '2GB · Eco' : '2GB · Liquid';
+  ramTag.textContent = isEco ? '2GB · Eco' : '2GB · Clean Glass';
 }
 
 function makeDraggable(win, handle) {
-  let sx = 0, sy = 0, ox = 0, oy = 0;
+  let sx = 0, sy = 0, ox = 0, oy = 0, lastX = 0, lastY = 0;
+
   handle.addEventListener('mousedown', (e) => {
     if (e.target.classList.contains('win-dot') || win.dataset.max === '1') return;
     e.preventDefault();
     sx = e.clientX; sy = e.clientY;
+    lastX = sx; lastY = sy;
     ox = win.offsetLeft; oy = win.offsetTop;
 
     const onMove = (ev) => {
-      win.style.left = `${Math.max(0, ox + ev.clientX - sx)}px`;
-      win.style.top = `${Math.max(0, oy + ev.clientY - sy)}px`;
+      const dx = ev.clientX - sx;
+      const dy = ev.clientY - sy;
+      const vx = Math.max(-45, Math.min(45, (ev.clientX - lastX) * 2.2));
+      const vy = Math.max(-45, Math.min(45, (ev.clientY - lastY) * 2.2));
+      lastX = ev.clientX;
+      lastY = ev.clientY;
+
+      win.style.left = `${Math.max(0, ox + dx)}px`;
+      win.style.top = `${Math.max(0, oy + dy)}px`;
+      win.style.setProperty('--shift-x', `${vx}px`);
+      win.style.setProperty('--shift-y', `${vy}px`);
     };
+
     const onUp = () => {
+      win.style.setProperty('--shift-x', '0px');
+      win.style.setProperty('--shift-y', '0px');
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
     };
