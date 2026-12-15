@@ -1,45 +1,46 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>zeniOS 26</title>
-  <link rel="stylesheet" href="liquid-glass.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zeniOS</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Filtr SVG dla fizycznego załamania światła (Liquid Glass) -->
-  <svg style="display:none">
-    <filter id="liquid-refraction">
-      <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="2" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  <!-- Filtr SVG dla subtelnego załamania światła (Liquid Glass) -->
+  <svg class="svg-filters" aria-hidden="true">
+    <filter id="liquid-glass-refraction">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
     </filter>
   </svg>
 
   <!-- Górny pasek systemowy -->
-  <header class="top-bar glass-surface">
-    <div class="top-left">
-      <span class="os-logo"> zeniOS</span>
-      <span class="menu-item active" id="active-app-name">Finder</span>
-      <span class="menu-item">File</span>
-      <span class="menu-item">Edit</span>
-      <span class="menu-item">View</span>
-      <span class="menu-item">Window</span>
+  <header class="menubar glass" role="banner">
+    <div class="menubar-left">
+      <button class="menu-brand" id="menu-zenios" title="O zeniOS"> zeniOS</button>
+      <span class="menu-item active-app" id="active-app-label">Finder</span>
+      <button class="menu-item" data-action="new-window">File</button>
+      <button class="menu-item" data-action="purge-ram">Edit</button>
+      <button class="menu-item" data-action="toggle-eco">View</button>
+      <button class="menu-item" data-action="tile-windows">Window</button>
     </div>
-    <div class="top-right">
-      <span class="ram-badge" id="ram-stat">zRAM: 310 MB / 6.4 GB</span>
-      <span>Wi-Fi</span>
-      <span id="clock">9:41 AM</span>
+
+    <div class="menubar-right">
+      <span class="ram-pill" id="ram-status" title="Symulacja oszczędzania RAM na 2 GB">2GB RAM · Eco</span>
+      <span class="status-icon" title="Połączenie aktywne">Wi-Fi</span>
+      <span class="clock" id="clock">09:41</span>
     </div>
   </header>
 
-  <!-- Przestrzeń robocza na okna -->
-  <main id="desktop"></main>
+  <!-- Pulpit i okna -->
+  <main id="desktop" class="desktop" aria-label="Pulpit zeniOS"></main>
 
-  <!-- Pływający Dock na dole -->
-  <nav class="dock-container">
-    <div class="dock glass-surface" id="dock"></div>
-  </nav>
+  <!-- Dolny, pływający Dock -->
+  <footer class="dock-wrapper">
+    <nav class="dock glass" id="dock" aria-label="Dock aplikacji"></nav>
+  </footer>
 
-  <script src="system.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
