@@ -1,21 +1,24 @@
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.12);
-  --glass-bg-elevated: rgba(255, 255, 255, 0.18);
-  --glass-border: rgba(255, 255, 255, 0.44);
-  --glass-inner-top: rgba(255, 255, 255, 0.75);
-  --glass-inner-bottom: rgba(255, 255, 255, 0.18);
-  --glass-shadow: 0 20px 50px rgba(15, 20, 32, 0.28);
-  --glass-blur: 26px;
-  --glass-sat: 185%;
+  --glass-tint: rgba(255, 255, 255, 0.08);
+  --glass-tint-active: rgba(255, 255, 255, 0.13);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-border-active: rgba(255, 255, 255, 0.44);
+  --glass-blur: 22px;
+  --glass-sat: 210%;
+  --glass-bri: 106%;
+  --glass-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+  --shift-x: 0px;
+  --shift-y: 0px;
   --ink: #ffffff;
   --ink-soft: rgba(255, 255, 255, 0.78);
 }
 
-/* Tryb lekki pod 2 GB RAM: mniejsze rozmycie i lżejszy cień */
+/* Tryb pod 2 GB RAM: niższy koszt GPU przy zachowaniu kolorów tła */
 body.ram-eco {
-  --glass-blur: 10px;
-  --glass-sat: 135%;
-  --glass-shadow: 0 10px 24px rgba(15, 20, 32, 0.22);
+  --glass-blur: 9px;
+  --glass-sat: 165%;
+  --glass-bri: 103%;
+  --glass-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
 }
 
 *,
@@ -37,29 +40,41 @@ body {
   user-select: none;
 }
 
-/* Tło pulpitu: tapeta ustawiana przez app.js (z folderu Tapety) + zapasowy gradient */
 body {
   background:
     var(--wallpaper-url, none) center center / cover no-repeat fixed,
-    linear-gradient(135deg, #c9ad8d 0%, #8f8072 46%, #454d63 100%);
+    linear-gradient(115deg, #d93829 0%, #e5b828 50%, #2563eb 100%);
 }
 
-/* Bazowa powierzchnia Liquid Glass */
-.lg-glass {
+/* Czysta tafla dopasowująca się lokalnie do kolorów pod spodem */
+.lg-surface {
   position: relative;
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  background: var(--glass-tint);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bri));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bri));
   border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0.5px var(--glass-inner-top),
-    inset 0 -1px 0.5px var(--glass-inner-bottom),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
     var(--glass-shadow);
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
   will-change: transform;
 }
 
-/* Górny pasek */
+/* Delikatny ruch światła przy przesuwaniu (bez ciężkich animacji w spoczynku) */
+.lg-surface::after {
+  content: "";
+  position: inset(0);
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at calc(50% + var(--shift-x)) calc(50% + var(--shift-y)),
+    rgba(255, 255, 255, 0.14),
+    transparent 70%
+  );
+  transition: background-position 0.12s ease-out;
+}
+
 .topbar {
   position: fixed;
   top: 0;
@@ -93,7 +108,6 @@ body {
   padding: 2px 7px;
   border-radius: 6px;
   cursor: pointer;
-  transition: background 0.14s ease;
 }
 
 .top-btn.brand {
@@ -101,7 +115,7 @@ body {
 }
 
 .top-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .active-title {
@@ -114,16 +128,14 @@ body {
   font-weight: 600;
   padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border);
 }
 
 .top-meta {
   font-size: 12px;
 }
 
-/* Obszar okien */
 .stage {
   position: relative;
   z-index: 2;
@@ -132,21 +144,20 @@ body {
   margin-top: 28px;
 }
 
-/* Okno Liquid Glass */
 .win {
   position: absolute;
   width: 440px;
   min-width: 300px;
   min-height: 195px;
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .win.focused {
-  background: var(--glass-bg-elevated);
-  border-color: rgba(255, 255, 255, 0.65);
+  background: var(--glass-tint-active);
+  border-color: var(--glass-border-active);
 }
 
 .win-bar {
@@ -155,8 +166,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   cursor: grab;
 }
 
@@ -212,9 +222,8 @@ body {
   margin-right: 8px;
   padding: 7px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.48);
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--ink);
   font-size: 12.5px;
   font-weight: 600;
@@ -222,7 +231,7 @@ body {
 }
 
 .glass-btn:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .glass-textarea {
@@ -230,8 +239,8 @@ body {
   min-height: 130px;
   padding: 10px 12px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(0, 0, 0, 0.14);
   color: var(--ink);
   font-family: inherit;
   font-size: 13px;
@@ -242,14 +251,13 @@ body {
 .glass-term {
   padding: 12px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(15, 20, 30, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.28);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: #a7f3d0;
+  color: #e2f8ea;
 }
 
-/* Pływający Dock z cienką świetlistą obwódką */
 .dock-area {
   position: fixed;
   bottom: 14px;
@@ -267,36 +275,26 @@ body {
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
-  border-radius: 26px;
-}
-
-.lg-dock {
-  outline: 1px solid rgba(255, 255, 255, 0.22);
-  outline-offset: 2px;
+  border-radius: 24px;
 }
 
 .dock-app {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.42),
-    rgba(255, 255, 255, 0.12) 60%,
-    rgba(255, 255, 255, 0.24)
-  );
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
-    0 8px 18px rgba(15, 20, 32, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(var(--glass-sat));
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 23px;
   cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.14s ease-out, background 0.14s ease-out;
 }
 
 .dock-app:hover {
-  transform: translateY(-7px) scale(1.12);
+  transform: translateY(-6px) scale(1.08);
+  background: rgba(255, 255, 255, 0.2);
 }
