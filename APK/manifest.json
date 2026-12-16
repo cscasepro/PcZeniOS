@@ -1,0 +1,10 @@
+{
+  "apps": [
+    {
+      "id": "kalkulator",
+      "name": "Kalkulator",
+      "icon": "🧮",
+      "entry": "APK/kalkulator/app.js"
+    }
+  ]
+}
