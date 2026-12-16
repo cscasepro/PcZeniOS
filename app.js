@@ -6,29 +6,42 @@ const WALLPAPER_CANDIDATES = [
   'Tapety/obraz_2026-12-15_191942449.jpg'
 ];
 
-const APPS = [
+// Wbudowane aplikacje systemowe + automatyczne dołączanie paczek z katalogu APK/
+const BUILTIN_APPS = [
   {
     id: 'finder',
     name: 'Finder',
     icon: '📁',
-    view: () => `
-      <p><strong>zeniOS · System Pulpitu</strong></p>
-      <p class="soft">Zarządzanie oknami, Dockiem, szybkim launcherem i trybem 2 GB RAM.</p>
-      <p>📄 <code>index.html</code> — pasek, menu, launcher, pulpit i Dock</p>
-      <p>💎 <code>style.css</code> — czysta tafla dopasowująca się do kolorów tła</p>
-      <p>⚙️ <code>app.js</code> — okna, snap, minimalizacja, zShell i skróty</p>
-      <p>🖼️ <code>Tapety/</code> — katalog tapet</p>
-    `
+    source: 'system',
+    render: (ctx) => {
+      const listHtml = ctx.apps
+        .map(
+          (a) => `
+          <div class="apk-row">
+            <span>${a.icon} <strong>${a.name}</strong> <span class="soft">(${a.source === 'apk' ? 'APK/' : 'sys'})</span></span>
+            <button class="glass-btn" type="button" style="margin:0;" data-launch="${a.id}">Otwórz</button>
+          </div>`
+        )
+        .join('');
+
+      return `
+        <p><strong>zeniOS · Finder &amp; APK/</strong></p>
+        <p class="soft">Wszystkie aplikacje dostępne w systemie (wbudowane oraz załadowane z folderu <code>APK/</code>).</p>
+        <div class="apk-list">${listHtml}</div>
+        <button class="glass-btn" type="button" id="btn-rescan-apk">Przeskanuj APK/</button>
+      `;
+    }
   },
   {
     id: 'terminal',
     name: 'zShell',
     icon: '💻',
-    view: () => `
+    source: 'system',
+    render: () => `
       <div class="term-box">
         <div class="term-log" id="term-log">zenios@pc:~$ status
-zeniOS 0.2 · profil 2GB RAM · lokalna adaptacja kolorów aktywna
-Wpisz: help, eco, arrange, clear</div>
+zeniOS · tryb clean glass · folder APK/ aktywny
+Wpisz: help, apps, eco, arrange, clear</div>
         <form class="term-form" id="term-form">
           <input class="term-input" id="term-input" type="text" placeholder="Wpisz polecenie..." autocomplete="off" />
           <button class="glass-btn" type="submit" style="margin:0;">Wyślij</button>
@@ -40,9 +53,10 @@ Wpisz: help, eco, arrange, clear</div>
     id: 'tuner',
     name: '2GB Tuner',
     icon: '⚡',
-    view: () => `
-      <p><strong>Optymalizacja 2 GB RAM</strong></p>
-      <p class="soft">Dostosuj intensywność efektów GPU i porządek na pulpicie.</p>
+    source: 'system',
+    render: () => `
+      <p><strong>Profil pamięci 2 GB RAM</strong></p>
+      <p class="soft">Przełącz między standardowym szkłem a trybem Eco zmniejszającym obciążenie GPU.</p>
       <button class="glass-btn" type="button" id="btn-eco">Przełącz 2GB Eco</button>
       <button class="glass-btn" type="button" id="btn-arrange">Ułóż okna</button>
       <button class="glass-btn" type="button" id="btn-clean">Zamknij dodatkowe okna</button>
@@ -52,52 +66,28 @@ Wpisz: help, eco, arrange, clear</div>
     id: 'notes',
     name: 'Notatki',
     icon: '📝',
-    view: () => `
-      <p><strong>Notatki systemowe</strong></p>
-      <p class="soft">Zapisywane lokalnie w przeglądarce.</p>
-      <textarea class="glass-textarea" id="note-area" placeholder="Notatki do budowy zeniOS i obrazu ISO...">${localStorage.getItem('zenios_note_os') || ''}</textarea>
+    source: 'system',
+    render: () => `
+      <p><strong>Notatki</strong></p>
+      <textarea class="glass-textarea" id="note-area" placeholder="Notatki do zeniOS, paczek APK/ i obrazu ISO...">${localStorage.getItem('zenios_note_v6') || ''}</textarea>
     `
   },
   {
     id: 'settings',
     name: 'Ustawienia',
     icon: '⚙️',
-    view: () => `
-      <p><strong>Ustawienia zeniOS</strong></p>
-      <p class="soft">Wybierz tło zapasowe lub wymuś ponowne sprawdzenie folderu <code>Tapety/</code>.</p>
-      <button class="glass-btn" type="button" id="btn-reload-wp">Sprawdź folder Tapety/</button>
+    source: 'system',
+    render: () => `
+      <p><strong>Ustawienia systemu</strong></p>
+      <p class="soft">Zarządzanie tapetą z folderu <code>Tapety/</code> oraz tłem zapasowym.</p>
+      <button class="glass-btn" type="button" id="btn-reload-wp">Sprawdź Tapety/</button>
       <button class="glass-btn" type="button" id="btn-grad-default">Gradient 3-kolorowy</button>
-      <button class="glass-btn" type="button" id="btn-grad-dark">Ciemny gradient OS</button>
+      <button class="glass-btn" type="button" id="btn-grad-dark">Ciemny gradient</button>
     `
   }
 ];
 
-const MENUS = {
-  apple: [
-    { label: 'O zeniOS', action: () => openAppById('finder') },
-    { label: 'Szybkie polecenia (⌘K)', action: openLauncher },
-    { sep: true },
-    { label: 'Przełącz tryb 2GB Eco', action: toggleEco },
-    { label: 'Ustawienia', action: () => openAppById('settings') }
-  ],
-  file: [
-    { label: 'Nowe okno Finder', action: () => openAppById('finder') },
-    { label: 'Nowe Notatki', action: () => openAppById('notes') },
-    { label: 'Otwórz zShell', action: () => openAppById('terminal') }
-  ],
-  edit: [
-    { label: 'Ułóż okna kaskadowo', action: arrangeWindows },
-    { label: 'Zamknij dodatkowe okna', action: closeExtras }
-  ],
-  view: [
-    { label: 'Przełącz 2GB Eco', action: toggleEco },
-    { label: 'Sprawdź tapetę w Tapety/', action: () => loadWallpaper(WALLPAPER_CANDIDATES) }
-  ],
-  window: [
-    { label: 'Ułóż wszystkie okna', action: arrangeWindows },
-    { label: 'Otwórz 2GB Tuner', action: () => openAppById('tuner') }
-  ]
-};
+let APPS = [...BUILTIN_APPS];
 
 const desktopIconsEl = document.getElementById('desktop-icons');
 const windowsLayerEl = document.getElementById('windows-layer');
@@ -111,23 +101,90 @@ const activeTitleEl = document.getElementById('active-title');
 const clockEl = document.getElementById('clock');
 const ramTagEl = document.getElementById('ram-tag');
 
-const openWindows = new Map(); // appId -> winElement
+const openWindows = new Map();
 let zCounter = 40;
 let cascade = 0;
 
-function boot() {
+async function boot() {
   loadWallpaper(WALLPAPER_CANDIDATES);
-  renderDesktopIcons();
-  renderDock();
   bindTopbarMenus();
   bindLauncher();
   bindGlobalShortcuts();
-
   updateClock();
   setInterval(updateClock, 1000);
 
-  // Startowy Finder jak w systemie po zalogowaniu
+  await loadApkFolderApps();
+  renderDesktopIcons();
+  renderDock();
   openAppById('finder');
+}
+
+/**
+ * Ładuje aplikacje z katalogu APK/:
+ * 1) Próbuje pobrać APK/manifest.json (lista wpisów { id, name, icon, entry })
+ * 2) Jeśli jest entry (np. "APK/kalkulator/app.js"), ładuje skrypt, który może zarejestrować
+ *    aplikację przez window.registerZeniosApk({ id, name, icon, render })
+ */
+async function loadApkFolderApps() {
+  APPS = [...BUILTIN_APPS];
+  try {
+    const res = await fetch('APK/manifest.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const entries = Array.isArray(data?.apps) ? data.apps : [];
+
+    for (const item of entries) {
+      if (!item || !item.id || !item.name) continue;
+      if (APPS.some((a) => a.id === item.id)) continue;
+
+      if (item.entry) {
+        await injectScript(item.entry);
+      }
+
+      if (!APPS.some((a) => a.id === item.id)) {
+        APPS.push({
+          id: item.id,
+          name: item.name,
+          icon: item.icon || '📦',
+          source: 'apk',
+          render: () => `
+            <p><strong>${item.icon || '📦'} ${item.name}</strong></p>
+            <p class="soft">Załadowano z <code>${item.entry || `APK/${item.id}`}</code>.</p>
+          `
+        });
+      }
+    }
+  } catch (_) {
+    // Brak APK/manifest.json lub otwarcie bez serwera HTTP — działają aplikacje wbudowane
+  }
+}
+
+window.registerZeniosApk = function registerZeniosApk(apkDef) {
+  if (!apkDef || !apkDef.id || !apkDef.name || typeof apkDef.render !== 'function') return;
+  const idx = APPS.findIndex((a) => a.id === apkDef.id);
+  const normalized = {
+    id: apkDef.id,
+    name: apkDef.name,
+    icon: apkDef.icon || '📦',
+    source: 'apk',
+    render: apkDef.render
+  };
+  if (idx >= 0) APPS[idx] = normalized;
+  else APPS.push(normalized);
+};
+
+function injectScript(src) {
+  return new Promise((resolve) => {
+    if ([...document.scripts].some((s) => s.src && s.src.endsWith(src))) {
+      resolve();
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = () => resolve();
+    script.onerror = () => resolve();
+    document.head.appendChild(script);
+  });
 }
 
 function renderDesktopIcons() {
@@ -140,7 +197,6 @@ function renderDesktopIcons() {
       <span class="desk-icon-glyph">${app.icon}</span>
       <span class="desk-icon-label">${app.name}</span>
     `;
-    btn.addEventListener('dblclick', () => openApp(app));
     btn.addEventListener('click', () => openApp(app));
     desktopIconsEl.appendChild(btn);
   });
@@ -187,8 +243,7 @@ function renderDock() {
 
 function syncDockIndicators() {
   dockEl.querySelectorAll('.dock-item').forEach((item) => {
-    const id = item.dataset.appId;
-    item.classList.toggle('running', openWindows.has(id));
+    item.classList.toggle('running', openWindows.has(item.dataset.appId));
   });
 }
 
@@ -208,8 +263,8 @@ function openApp(app) {
 
   cascade = (cascade + 26) % 140;
   const win = document.createElement('section');
-  win.className = 'win lg-surface focused';
-  win.style.left = `${120 + cascade}px`;
+  win.className = 'win lg-glass focused';
+  win.style.left = `${124 + cascade}px`;
   win.style.top = `${48 + cascade}px`;
   win.style.zIndex = ++zCounter;
 
@@ -223,7 +278,7 @@ function openApp(app) {
       <span class="win-title">${app.name}</span>
       <span class="win-spacer"></span>
     </div>
-    <div class="win-body">${app.view()}</div>
+    <div class="win-body">${app.render({ apps: APPS, openAppById })}</div>
   `;
 
   focusWindow(win, app.name);
@@ -241,13 +296,25 @@ function openApp(app) {
 
   win.querySelector('.dot-green').addEventListener('click', () => toggleMax(win));
 
+  win.querySelectorAll('[data-launch]').forEach((b) => {
+    b.addEventListener('click', () => openAppById(b.dataset.launch));
+  });
+
+  win.querySelector('#btn-rescan-apk')?.addEventListener('click', async () => {
+    await loadApkFolderApps();
+    renderDesktopIcons();
+    renderDock();
+    win.querySelector('.win-body').innerHTML = app.render({ apps: APPS, openAppById });
+  });
+
   win.querySelector('#btn-eco')?.addEventListener('click', toggleEco);
   win.querySelector('#btn-arrange')?.addEventListener('click', arrangeWindows);
   win.querySelector('#btn-clean')?.addEventListener('click', closeExtras);
 
   win.querySelector('#btn-reload-wp')?.addEventListener('click', () => loadWallpaper(WALLPAPER_CANDIDATES));
   win.querySelector('#btn-grad-default')?.addEventListener('click', () => {
-    document.body.style.backgroundImage = '';
+    document.body.style.background =
+      'var(--wallpaper-url, none) center center / cover no-repeat fixed, linear-gradient(115deg, #d93829 0%, #e5b828 50%, #2563eb 100%)';
   });
   win.querySelector('#btn-grad-dark')?.addEventListener('click', () => {
     document.body.style.background =
@@ -256,7 +323,7 @@ function openApp(app) {
 
   const area = win.querySelector('#note-area');
   if (area) {
-    area.addEventListener('input', () => localStorage.setItem('zenios_note_os', area.value));
+    area.addEventListener('input', () => localStorage.setItem('zenios_note_v6', area.value));
   }
 
   const termForm = win.querySelector('#term-form');
@@ -282,21 +349,20 @@ function runShellCommand(cmd, logEl) {
   const lower = cmd.toLowerCase();
   let out = '';
   if (lower === 'help') {
-    out = 'Dostępne polecenia: help, status, eco, arrange, clear';
-  } else if (lower === 'status') {
-    const eco = document.body.classList.contains('ram-eco');
-    out = `zeniOS · Okna otwarte: ${openWindows.size} · Tryb: ${eco ? '2GB Eco' : 'Clean Glass'}`;
+    out = 'Polecenia: help, apps, eco, arrange, clear';
+  } else if (lower === 'apps') {
+    out = APPS.map((a) => `${a.id} (${a.source})`).join(', ');
   } else if (lower === 'eco') {
     toggleEco();
-    out = `Przełączono tryb pamięci: ${document.body.classList.contains('ram-eco') ? '2GB Eco' : 'Clean Glass'}`;
+    out = `Tryb: ${document.body.classList.contains('ram-eco') ? '2GB Eco' : 'Clean Glass'}`;
   } else if (lower === 'arrange') {
     arrangeWindows();
-    out = 'Ułożono otwarte okna.';
+    out = 'Ułożono okna.';
   } else if (lower === 'clear') {
     logEl.textContent = '';
     return;
   } else {
-    out = `Nieznane polecenie: ${cmd}. Wpisz "help".`;
+    out = `Nieznane polecenie: ${cmd}`;
   }
   logEl.textContent += `\nzenios@pc:~$ ${cmd}\n${out}`;
   logEl.scrollTop = logEl.scrollHeight;
@@ -311,7 +377,7 @@ function focusWindow(win, title) {
 
 function toggleMax(win) {
   if (win.dataset.max === '1') {
-    win.style.width = '450px';
+    win.style.width = '460px';
     win.style.height = 'auto';
     win.style.left = '130px';
     win.style.top = '58px';
@@ -329,10 +395,10 @@ function arrangeWindows() {
   [...openWindows.values()].forEach((win, idx) => {
     win.style.display = 'flex';
     win.dataset.max = '0';
-    win.style.width = '430px';
+    win.style.width = '440px';
     win.style.height = 'auto';
-    win.style.left = `${96 + idx * 38}px`;
-    win.style.top = `${36 + idx * 34}px`;
+    win.style.left = `${104 + idx * 38}px`;
+    win.style.top = `${38 + idx * 34}px`;
     win.style.zIndex = ++zCounter;
   });
 }
@@ -374,7 +440,7 @@ function makeDraggable(win, handle) {
 
     if (win.dataset.max === '1') {
       win.dataset.max = '0';
-      win.style.width = '450px';
+      win.style.width = '460px';
       win.style.height = 'auto';
     }
 
@@ -390,15 +456,11 @@ function makeDraggable(win, handle) {
       lastX = ev.clientX;
       lastY = ev.clientY;
 
-      const nextLeft = Math.max(0, Math.min(window.innerWidth - 160, ox + dx));
-      const nextTop = Math.max(0, Math.min(window.innerHeight - 110, oy + dy));
-
-      win.style.left = `${nextLeft}px`;
-      win.style.top = `${nextTop}px`;
+      win.style.left = `${Math.max(0, Math.min(window.innerWidth - 160, ox + dx))}px`;
+      win.style.top = `${Math.max(0, Math.min(window.innerHeight - 110, oy + dy))}px`;
       win.style.setProperty('--shift-x', `${vx}px`);
       win.style.setProperty('--shift-y', `${vy}px`);
 
-      // Podgląd przyciągania do lewej/prawej krawędzi
       if (ev.clientX <= 18) {
         showSnapPreview(12, 38, window.innerWidth / 2 - 18, window.innerHeight - 122);
       } else if (ev.clientX >= window.innerWidth - 18) {
@@ -446,6 +508,33 @@ function hideSnapPreview() {
 }
 
 function bindTopbarMenus() {
+  const menus = {
+    apple: [
+      { label: 'O zeniOS', action: () => openAppById('finder') },
+      { label: 'Szybkie polecenia (⌘K)', action: openLauncher },
+      { sep: true },
+      { label: 'Przełącz tryb 2GB Eco', action: toggleEco },
+      { label: 'Ustawienia', action: () => openAppById('settings') }
+    ],
+    file: [
+      { label: 'Nowy Finder', action: () => openAppById('finder') },
+      { label: 'Notatki', action: () => openAppById('notes') },
+      { label: 'zShell', action: () => openAppById('terminal') }
+    ],
+    edit: [
+      { label: 'Ułóż okna', action: arrangeWindows },
+      { label: 'Zamknij dodatkowe okna', action: closeExtras }
+    ],
+    view: [
+      { label: 'Przełącz 2GB Eco', action: toggleEco },
+      { label: 'Odśwież tapetę (Tapety/)', action: () => loadWallpaper(WALLPAPER_CANDIDATES) }
+    ],
+    window: [
+      { label: 'Ułóż wszystkie okna', action: arrangeWindows },
+      { label: '2GB Tuner', action: () => openAppById('tuner') }
+    ]
+  };
+
   document.querySelectorAll('[data-menu]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -458,7 +547,7 @@ function bindTopbarMenus() {
       dropdownEl.dataset.current = key;
       dropdownEl.innerHTML = '';
 
-      (MENUS[key] || []).forEach((item) => {
+      (menus[key] || []).forEach((item) => {
         if (item.sep) {
           const sep = document.createElement('div');
           sep.className = 'menu-sep';
@@ -519,8 +608,8 @@ function renderLauncherResults(query) {
   launcherListEl.innerHTML = '';
 
   const actions = [
-    ...APPS.map((a) => ({ label: `${a.icon} Otwórz: ${a.name}`, run: () => openApp(a) })),
-    { label: '⚡ Przełącz tryb 2GB Eco', run: toggleEco },
+    ...APPS.map((a) => ({ label: `${a.icon} ${a.name}`, run: () => openApp(a) })),
+    { label: '⚡ Przełącz 2GB Eco', run: toggleEco },
     { label: '🪟 Ułóż okna', run: arrangeWindows },
     { label: '🧹 Zamknij dodatkowe okna', run: closeExtras }
   ].filter((item) => !q || item.label.toLowerCase().includes(q));
