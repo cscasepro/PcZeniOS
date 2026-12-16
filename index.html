@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar lg-surface" role="banner">
+  <header class="topbar lg-glass" role="banner">
     <div class="topbar-left">
       <button class="top-btn brand" type="button" data-menu="apple" aria-expanded="false"> zeniOS</button>
       <span class="active-title" id="active-title">Finder</span>
@@ -18,40 +18,36 @@
     </div>
 
     <div class="topbar-right">
-      <button class="top-btn search-trigger" type="button" id="btn-launcher" title="Szybkie akcje (Ctrl+K)">⌘K</button>
+      <button class="top-btn pill-btn" type="button" id="btn-launcher" title="Szybkie polecenia (Ctrl+K)">⌘K</button>
       <span class="ram-tag" id="ram-tag">2GB · Clean Glass</span>
       <span class="top-meta">Wi-Fi</span>
       <span class="top-meta" id="clock">09:41</span>
     </div>
   </header>
 
-  <!-- Rozwijane menu górnego paska -->
-  <div class="dropdown-menu lg-surface hidden" id="top-dropdown" role="menu"></div>
+  <div class="dropdown-menu lg-glass hidden" id="top-dropdown" role="menu"></div>
 
-  <!-- Szybki launcher / pasek poleceń -->
   <div class="launcher-backdrop hidden" id="launcher-backdrop">
-    <div class="launcher lg-surface" role="dialog" aria-label="Szybkie polecenia zeniOS">
+    <div class="launcher lg-glass" role="dialog" aria-label="Szybkie polecenia zeniOS">
       <input
         type="text"
         class="launcher-input"
         id="launcher-input"
-        placeholder="Wpisz nazwę aplikacji lub komendę (np. terminal, eco, arrange)..."
+        placeholder="Uruchom aplikację z APK/ lub wpisz polecenie (eco, arrange, clean)..."
         autocomplete="off"
       />
       <div class="launcher-list" id="launcher-list"></div>
     </div>
   </div>
 
-  <!-- Obszar roboczy (ikony + okna) -->
   <main class="stage" id="stage" aria-label="Pulpit zeniOS">
-    <div class="desktop-icons" id="desktop-icons" aria-label="Ikony na pulpicie"></div>
+    <div class="desktop-icons" id="desktop-icons" aria-label="Aplikacje na pulpicie"></div>
     <div class="windows-layer" id="windows-layer"></div>
     <div class="snap-preview hidden" id="snap-preview"></div>
   </main>
 
-  <!-- Pływający Dock -->
   <footer class="dock-area">
-    <nav class="dock lg-surface" id="dock" aria-label="Dock"></nav>
+    <nav class="dock lg-glass" id="dock" aria-label="Dock"></nav>
   </footer>
 
   <script src="app.js"></script>
